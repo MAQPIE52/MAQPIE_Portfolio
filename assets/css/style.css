@@ -520,6 +520,13 @@ main {
     font-size: 0.9375rem;
 }
 
+.detail__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin-top: var(--space-md);
+}
+
 .detail__thumb {
     width: 100%;
     aspect-ratio: 16 / 9;

@@ -1,5 +1,60 @@
 [
   {
+    "id": "rpa-python-rebuild",
+    "title": "사내 RPA 프로세스 Python 재구축",
+    "period": "2026.08 ~",
+    "role": "설계 · 개발",
+    "stack": ["Python", "Selenium", "pandas", "openpyxl", "pytest"],
+    "summary": "UiPath 로 만든 사내 자동화를 Python 공통 프레임워크로 이식",
+    "thumb": "assets/img/projects/rpa-rebuild.png",
+    "problem": "UiPath 로 만든 자동화는 라이선스와 Studio 환경에 묶여 있고, 프로세스마다 로그·예외·설정 처리가 제각각이라 같은 코드가 반복됐습니다.",
+    "approach": [
+      "공통 라이브러리(rpa_common_lib)에 실행 껍데기를 두어 로그·중복 실행 차단·중지 요청·예외 변환을 한곳에서 처리",
+      "UiPath REFramework 와 1:1 대응되는 구조 설계 — main.py ↔ Main.xaml, activities/ ↔ Framework/, .env ↔ Config.xlsx",
+      "예외를 ApplicationError / BusinessError 로 나누고 종료코드(0·1·2·3)로 변환해, 스케줄러가 재시도 여부를 스스로 판단하게 함",
+      "설정은 프로세스별 .env → 공용 .env → OS 환경변수 3단 상속 (Orchestrator Asset 대응)",
+      "테스트 모드를 기본값으로 두고 --live 를 명시해야 실제 저장되도록 설계, STOP 파일로 단계 사이에서만 안전하게 중단"
+    ],
+    "result": "프로세스 5건을 이식했고 pytest 테스트 31개로 공통 라이브러리와 각 프로세스를 검증합니다. 새 프로세스는 activities 만 작성하면 로그·예외·스케줄 연동이 따라옵니다."
+  },
+  {
+    "id": "nimon-community",
+    "title": "nimon — 한국어 커뮤니티 게시판 플랫폼",
+    "period": "2026.05 ~ 2026.06",
+    "role": "기획 · 개발 · 배포",
+    "stack": ["Next.js", "React", "TypeScript", "Supabase", "PostgreSQL", "Tailwind CSS"],
+    "summary": "인증 · 권한 · 게이미피케이션을 갖춘 풀스택 커뮤니티 서비스",
+    "thumb": "assets/img/projects/nimon.png",
+    "links": [{ "label": "라이브 데모 열기", "url": "https://nimon.vercel.app" }],
+    "problem": "RPA 업무만으로는 다루지 않는 인증·권한·상태 관리까지, 실제 사용자가 쓰는 웹 서비스를 처음부터 끝까지 만들어 보고 싶었습니다.",
+    "approach": [
+      "Next.js App Router 와 React 서버 컴포넌트 위에 Supabase(Auth · PostgreSQL · Storage)로 백엔드 구성",
+      "이메일·비밀번호와 Google OAuth 를 함께 지원하고, 이메일과 분리된 login_id 기반 로그인과 가입 온보딩 구현",
+      "사이트 관리자와 게시판별 관리자로 권한을 나누고 신고 · 제재 · 차단까지 모더레이션 흐름 구성",
+      "레벨 · 경험치 · 포인트 · 상점 · 출석 체크로 게이미피케이션 추가",
+      "서버 상태는 TanStack Query, 폼 검증은 react-hook-form + Zod 로 분리"
+    ],
+    "result": "Vercel 에 배포해 실제 접속 가능한 상태로 운영 중입니다. 게시판 · 권한 · 게이미피케이션까지 운영 가능한 수준으로 구현했습니다."
+  },
+  {
+    "id": "quant-trade-macro",
+    "title": "퀀트 트레이딩 파이프라인",
+    "period": "2026.09 ~",
+    "role": "설계 · 개발",
+    "stack": ["Python", "httpx", "APScheduler", "증권사 OpenAPI"],
+    "summary": "증권사 API 와 매크로 지표를 엮은 알고리즘 매매 파이프라인",
+    "thumb": "assets/img/projects/quant.png",
+    "problem": "매매 판단을 감이 아니라 규칙으로 옮기고 싶었습니다. 다만 돈이 걸린 시스템이라 '돌아간다'로는 부족하고, 틀렸을 때 어떻게 되는지까지 확인할 수 있어야 했습니다.",
+    "approach": [
+      "전략 · 브로커 · 상태 저장을 인터페이스로 분리해, 설정 한 줄로 전략과 증권사를 교체할 수 있게 구성",
+      "실매매와 동일한 전략 코드를 과거 일봉으로 재생하는 백테스트 엔진을 표준 라이브러리만으로 작성",
+      "dry_run 을 기본값으로 두고 모의 체결 장부를 따로 둬, 실제 주문 없이 손익과 보유를 추적",
+      "재시작 후에도 진입 계획과 분할매수 회차가 유지되도록 상태를 JSON 으로 영속화",
+      "텔레그램으로 알림을 보내고 명령(일시정지 · 즉시 실행)을 받도록 구성"
+    ],
+    "result": "회귀 테스트 19종으로 리스크 사이징 · 손절 불변식 · 상태 복구 · 다중 시장 격리 등을 검증합니다. 각 테스트는 수정을 되돌리면 실제로 깨지는지까지 확인하고 넣었습니다. 아직 실주문 전송은 하지 않은 dry_run 단계이며, 미구현 항목을 README 에 명시해 두었습니다."
+  },
+  {
     "id": "fleet-rpa",
     "title": "차량 운행 데이터 리포트 자동화",
     "period": "2026.05 ~",

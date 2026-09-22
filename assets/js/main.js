@@ -96,6 +96,28 @@ function buildTagList(items) {
     return ul;
 }
 
+/** 외부 링크(라이브 데모 등)를 버튼 줄로 만듭니다. 없으면 null 입니다. */
+function buildLinkRow(links) {
+    if (!links || !links.length) {
+        return null;
+    }
+
+    const nav = document.createElement("p");
+    nav.className = "detail__links";
+
+    links.forEach(({ label, url }) => {
+        const a = document.createElement("a");
+        a.className = "button button--primary";
+        a.href = url;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.textContent = label;
+        nav.append(a);
+    });
+
+    return nav;
+}
+
 /** 안내 문구용 요소를 만듭니다. */
 function buildMessage(text, tag = "li") {
     const el = document.createElement(tag);
@@ -290,6 +312,11 @@ async function renderProjectDetail(rootEl) {
         }
 
         header.append(buildMetaList(project));
+
+        const linkRow = buildLinkRow(project.links);
+        if (linkRow) {
+            header.append(linkRow);
+        }
 
         const img = document.createElement("img");
         img.className = "detail__thumb";
