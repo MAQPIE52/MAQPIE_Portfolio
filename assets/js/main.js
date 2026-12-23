@@ -46,10 +46,25 @@ function initialsFrom(title) {
     return title.trim().slice(0, 2);
 }
 
+/** SVG 안에 그대로 넣으면 XML 이 깨지는 문자를 피합니다. */
+function escapeXml(text) {
+    return text.replace(
+        /[&<>"']/g,
+        (ch) =>
+            ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&apos;",
+            })[ch]
+    );
+}
+
 /** 프로젝트용 플레이스홀더 SVG 를 data URI 로 만듭니다. */
 function placeholderThumb(project) {
     const hue = hueFrom(project.id || project.title);
-    const label = initialsFrom(project.title);
+    const label = escapeXml(initialsFrom(project.title));
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" role="img">
         <defs>
             <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
@@ -71,7 +86,6 @@ function attachThumbFallback(img, project) {
     img.addEventListener(
         "error",
         () => {
-            img.classList.add("is-placeholder");
             img.src = placeholderThumb(project);
             img.alt = `${project.title} 이미지 준비 중`;
         },
@@ -94,6 +108,28 @@ function buildTagList(items) {
         ul.append(li);
     });
     return ul;
+}
+
+/** 외부 링크(라이브 데모 등)를 버튼 줄로 만듭니다. 없으면 null 입니다. */
+function buildLinkRow(links) {
+    if (!links || !links.length) {
+        return null;
+    }
+
+    const nav = document.createElement("p");
+    nav.className = "detail__links";
+
+    links.forEach(({ label, url }) => {
+        const a = document.createElement("a");
+        a.className = "button button--primary";
+        a.href = url;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.textContent = label;
+        nav.append(a);
+    });
+
+    return nav;
 }
 
 /** 안내 문구용 요소를 만듭니다. */
@@ -225,15 +261,22 @@ function buildDetailBlock(heading, content) {
     return section;
 }
 
-/** 기간 / 역할 같은 짧은 항목을 정의 목록으로 만듭니다. */
+/**
+ * 기간 / 역할 같은 짧은 항목을 정의 목록으로 만듭니다.
+ * 둘 다 비어 있으면 null 입니다. 빈 <dl> 은 구분선만 덩그러니 남습니다.
+ */
 function buildMetaList(project) {
-    const dl = document.createElement("dl");
-    dl.className = "detail__meta";
-
     const entries = [
         ["기간", project.period],
         ["역할", project.role],
     ].filter(([, value]) => value);
+
+    if (!entries.length) {
+        return null;
+    }
+
+    const dl = document.createElement("dl");
+    dl.className = "detail__meta";
 
     entries.forEach(([key, value]) => {
         const row = document.createElement("div");
@@ -289,7 +332,15 @@ async function renderProjectDetail(rootEl) {
             header.append(summary);
         }
 
-        header.append(buildMetaList(project));
+        const metaList = buildMetaList(project);
+        if (metaList) {
+            header.append(metaList);
+        }
+
+        const linkRow = buildLinkRow(project.links);
+        if (linkRow) {
+            header.append(linkRow);
+        }
 
         const img = document.createElement("img");
         img.className = "detail__thumb";
